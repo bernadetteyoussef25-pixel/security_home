@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECU | Advanced Security Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050a14;
+            --panel-bg: rgba(10, 25, 47, 0.85);
+            --neon-cyan: #00f2ff;
+            --neon-red: #ff003c;
+            --neon-green: #39ff14;
+            --text-glow: 0 0 10px rgba(0, 242, 255, 0.5);
+            --border-glow: 0 0 15px rgba(0, 242, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: radial-gradient(circle at center, #0a192f 0%, #050a14 100%);
+            color: #e6f1ff;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(5, 10, 20, 0.9);
+            border-bottom: 2px solid var(--neon-cyan);
+            padding: 40px 0;
+            text-align: center;
+            box-shadow: var(--border-glow);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: 8px;
+            color: var(--neon-cyan);
+            text-shadow: var(--text-glow);
+            text-transform: uppercase;
+        }
+
+        .welcome-sub {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            opacity: 0.8;
+            color: #8892b0;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { text-shadow: var(--text-glow); color: white; }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .alert-banner {
+            grid-column: span 2;
+            background: rgba(255, 0, 60, 0.15);
+            border: 2px solid var(--neon-red);
+            color: var(--neon-red);
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3);
+            animation: glitch 0.5s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 40px;
+            border-radius: 5px;
+            position: relative;
+            box-shadow: var(--border-glow);
+            backdrop-filter: blur(10px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; width: 20px; height: 20px;
+            border-top: 3px solid var(--neon-cyan); border-left: 3px solid var(--neon-cyan);
+        }
+
+        h2 { font-size: 1rem; color: var(--neon-cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 25px; }
+        .value-display { font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 900; color: white; margin: 15px 0; }
+
+        input[type="password"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-cyan);
+            padding: 15px;
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 25px;
+            outline: none;
+        }
+
+        .btn-group { display: flex; gap: 20px; }
+        button {
+            flex: 1;
+            padding: 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            background: transparent;
+        }
+
+        .btn-open { border: 2px solid var(--neon-red); color: var(--neon-red); }
+        .btn-open:hover { background: var(--neon-red); color: white; box-shadow: 0 0 20px var(--neon-red); }
+        
+        .btn-secure { border: 2px solid var(--neon-green); color: var(--neon-green); }
+        .btn-secure:hover { background: var(--neon-green); color: black; box-shadow: 0 0 20px var(--neon-green); }
+
+        #status-light { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(2, 5, 10, 0.95); backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: #0a192f; border: 1px solid var(--neon-cyan);
+            margin: 10% auto; padding: 40px; width: 80%; max-width: 500px; border-radius: 10px; color: white;
+        }
+
+        .close-btn { color: var(--neon-red); float: right; cursor: pointer; font-family: 'Orbitron'; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>HOME SECURITY SYSTEM</h1>
+        <nav class="nav-links">
+            <a onclick="openModal('locationModal')">[ LOCATION ]</a>
+            <a onclick="openModal('contactModal')">[ TEAM_DATA ]</a>
+            <a href="https://ecu.edu.eg/" target="_blank">[ ECU ]</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div id="alarm-box" class="alert-banner">CRITICAL ERROR: SYSTEM BREACH DETECTED</div>
+
+        <div class="card">
+            <h2>GAS DETECTOR</h2>
+            <div id="gas-level" class="value-display">000</div>
+            <p id="gas-status" style="color: var(--neon-green);"><span id="status-light"></span>SYSTEM_STABLE</p>
+        </div>
+
+        <div class="card">
+            <h2>ACCESS_AUTHORIZATION</h2>
+            <input type="password" id="passcode" placeholder="ENTER_PASSCODE">
+            <div class="btn-group">
+                <button class="btn-open" onclick="sendAction(1)">BYPASS_GATE</button>
+                <button class="btn-secure" onclick="sendAction(0)">ARM_SYSTEM</button>
+            </div>
+            <p id="status" style="margin-top: 20px; font-weight: bold; opacity: 0.6;">LOG: READY</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('contactModal')">X</span>
+            <p>> Bernadette Youssef (192300110)</p>
+            <p>> Esraa Hesham (192300131)</p>
+            <p>> Mohamed Ali (192300132)</p>
+            <p>> Youssef Ahmed (192300141)</p>
+            <p>> Thomas Nageh (192300171)</p>
+            <p>> Youssef Hany Leon (192300207)</p>
+            <p>> Yassin Adel (192300290)</p>
+            <p>> Roger Hany (192300308)</p>
+            <hr style="border: 1px solid rgba(0,242,255,0.1);">
+            <p>Egyptian Chinese University</p>
+        </div>
+    </div>
+
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('locationModal')">X</span>
+            <h2 style="font-family: 'Orbitron';">ECU</h2>
+            <div style="height: 300px; border: 1px solid var(--neon-cyan);">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3451.2723467472346!2d31.325294824553255!3d30.1111984241639!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14581594b09ccf73%3A0x52432a756c826b22!2sThe%20Egyptian%20Chinese%20University!5e0" width="100%" height="100%" style="border:0; filter: invert(90%) hue-rotate(180deg);" allowfullscreen=""></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BLYNK_AUTH = "-4MQWN7_Snjkn5kX_R3ONQ7SwW5n4LOS"; 
+        const BLYNK_URL = "https://ny3.blynk.cloud/external/api/";
+        const PIN = "123";
+
+        let wrongAttempts = 0;
+        let isLockedOut = false;
+
+        function openModal(id) { document.getElementById(id).style.display = "block"; }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+        async function fetchSensorData() {
+            try {
+                const response = await fetch(`${BLYNK_URL}get?token=${BLYNK_AUTH}&v2`);
+                const val = await response.text();
+                const gasDisp = document.getElementById('gas-level');
+                const alarm = document.getElementById('alarm-box');
+                const light = document.getElementById('status-light');
+
+                gasDisp.innerText = val.padStart(3, '0');
+
+                if (parseInt(val) > 2200) { // Matching your ESP threshold
+                    alarm.style.display = "block";
+                    alarm.innerText = "CRITICAL ERROR: GAS LEAK DETECTED";
+                    gasDisp.style.color = "var(--neon-red)";
+                    light.style.background = "var(--neon-red)";
+                } else if (!isLockedOut) {
+                    alarm.style.display = "none";
+                    gasDisp.style.color = "var(--neon-cyan)";
+                    light.style.background = "var(--neon-green)";
+                }
+            } catch (e) { console.log("TERMINAL_SYNC_ERROR"); }
+        }
+
+        async function sendAction(state) {
+            const input = document.getElementById('passcode');
+            const status = document.getElementById('status');
+            const alarmBox = document.getElementById('alarm-box');
+
+            if (isLockedOut) return;
+
+            if (input.value === PIN) {
+                wrongAttempts = 0;
+                try {
+                    await fetch(`${BLYNK_URL}update?token=${BLYNK_AUTH}&v1=${state}`);
+                    status.innerText = state === 1 ? "LOG: BYPASS_GATE_ACTIVE" : "LOG: PERIMETER_SECURED";
+                    status.style.color = "var(--neon-green)";
+                    input.value = "";
+                } catch (e) { status.innerText = "LOG: COMMS_FAILURE"; }
+            } else {
+                wrongAttempts++;
+                input.value = "";
+                
+                if (wrongAttempts >= 3) {
+                    isLockedOut = true;
+                    status.innerText = "LOG: CRITICAL_LOCKOUT_10S";
+                    status.style.color = "var(--neon-red)";
+                    
+                    // Show website "INTRUDER" alert
+
+                    alarmBox.style.display = "block";
+                    alarmBox.innerText = "INTRUDER!! - UNAUTHORIZED ACCESS ATTEMPT";
+
+                    // Trigger V3 on ESP32 (Buzzer Beep)
+                    fetch(`${BLYNK_URL}update?token=${BLYNK_AUTH}&v3=1`);
+
+                    // Reset UI after 10 seconds
+                    setTimeout(() => {
+                        isLockedOut = false;
+                        wrongAttempts = 0;
+                        alarmBox.style.display = "none";
+                        status.innerText = "LOG: SYSTEM_READY";
+                        status.style.color = "var(--neon-cyan)";
+                    }, 10000);
+                } else {
+                    status.innerText = `LOG: AUTH_DENIED (${wrongAttempts}/3)`;
+                    status.style.color = "var(--neon-red)";
+                }
+            }
+            async function fetchSensorData() {
+            try {
+                // Fetch both Gas (V2) and Security Status (V4)
+                const resGas = await fetch(`${BLYNK_URL}get?token=${BLYNK_AUTH}&v2`);
+                const resStatus = await fetch(`${BLYNK_URL}get?token=${BLYNK_AUTH}&v4`);
+                
+                const gasVal = await resGas.text();
+                const securityStatus = await resStatus.text();
+
+                const gasDisp = document.getElementById('gas-level');
+                const alarm = document.getElementById('alarm-box');
+                const light = document.getElementById('status-light');
+
+                gasDisp.innerText = gasVal.padStart(3, '0');
+
+                // Logic for Laser Trip (V4) or Passcode Lockout
+                if (securityStatus.includes("INTRUDER!!") || isLockedOut) {
+                    alarm.style.display = "block";
+                    alarm.innerText = "CRITICAL ERROR: SYSTEM BREACH DETECTED";
+                    light.style.background = "var(--neon-red)";
+                } 
+                // Logic for Gas Leak
+                else if (parseInt(gasVal) > 2200) {
+                    alarm.style.display = "block";
+                    alarm.innerText = "CRITICAL ERROR: GAS LEAK DETECTED";
+                    gasDisp.style.color = "var(--neon-red)";
+                    light.style.background = "var(--neon-red)";
+                } 
+                // Clear alarm if everything is fine
+                else {
+                    alarm.style.display = "none";
+                    gasDisp.style.color = "var(--neon-cyan)";
+                    light.style.background = "var(--neon-green)";
+                }
+            } catch (e) { 
+                console.log("TERMINAL_SYNC_ERROR"); 
+            }
+        }
+        }
+
+        setInterval(fetchSensorData, 2000);
+        fetchSensorData();
+    </script>
+</body>
+</html>
